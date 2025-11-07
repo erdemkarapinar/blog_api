@@ -11,9 +11,13 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::get('/user/{slug}/posts', [PostController::class,'publicListByUser']);
 
+Route::get('/user/{slug}/tags', [TagController::class,'publicListByUser']);
+
+Route::get('/user/{slug}/categories', [CategoryController::class,'publicListByUser']);
+
 Route::middleware('auth:sanctum')->group(function(){
 
-	Route::apiResource('documents', DocumentController::class)->only(['index','store','show','update','destroy']);
+	Route::apiResource('documents', DocumentController::class)->only(['store','show','update','destroy']);
 
 	Route::apiResource('categories', CategoryController::class)->only(['index','store','show','update']);
 

@@ -118,7 +118,11 @@ class PostController extends Controller
 
         activity()->causedBy(auth()->user())->performedOn($post)->log('updated post');
 
-        return response()->json(['success'=>true,'message'=>'Updated','data'=>new PostResource($post->load(['categories','tags','media','user']))]);
+        return response()->json([
+            'success'=>true,
+            'message'=>'Updated',
+            'data'=>new PostResource($post->load(['categories','tags','media','user']))
+        ]);
     }
 
     public function destroy(Post $post)

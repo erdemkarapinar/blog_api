@@ -63,11 +63,11 @@ class CategoryController extends Controller
         return response()->json($category);
     }
 
-    public function show(Category $categories)
+    public function show(Category $category)
     {
-        $categories = Category::where('user_id', auth()->id())->get();
+        $category = Category::where('user_id', auth()->id())->get();
 
-        return response()->json($categories);
+        return response()->json($category);
     }
 
     public function update(UpdateCategoryRequest $request, Category $category)
@@ -84,5 +84,27 @@ class CategoryController extends Controller
         ]);
 
         return response()->json($category);
+    }
+
+    public function publicListByUser($slug)
+    {
+        $user = \App\Models\User::where('slug', $slug)->firstOrFail();
+
+        $query = Category::with(['user'])
+            ->where('user_id', $user->id)
+            ->orWhere('name');
+
+        $categories = $query->latest()->paginate(10);
+
+        return response()->json([
+            'success' => true,
+            'data' => CategoryResource::collection($categories),
+            'meta' => [
+                'current_page' => $categories->currentPage(),
+                'last_page' => $categories->lastPage(),
+                'per_page' => $categories->perPage(),
+                'total' => $categories->total(),
+            ]
+        ]);
     }
 }

@@ -65,11 +65,10 @@ class TagController extends Controller
         return response()->json($tag);
     }
 
-    public function show(Tag $tags)
+    public function show(Tag $tag)
     {
         $tags = Tag::where('user_id', auth()->id())->get();
-
-        return response()->json($tags);
+        return response()->json($tag);
     }
 
     public function update(UpdateTagRequest $request, Tag $tag)
@@ -87,4 +86,27 @@ class TagController extends Controller
 
         return response()->json($tag);
     }
+
+    public function publicListByUser($slug)
+    {
+        $user = \App\Models\User::where('slug', $slug)->firstOrFail();
+
+        $query = Tag::with(['user'])
+            ->where('user_id', $user->id)
+            ->orWhere('name', 'public_list');
+
+        $tags = $query->latest()->paginate(10);
+
+        return response()->json([
+            'success' => true,
+            'data' => TagResource::collection($tags),
+            'meta' => [
+                'current_page' => $tags->currentPage(),
+                'last_page' => $tags->lastPage(),
+                'per_page' => $tags->perPage(),
+                'total' => $tags->total(),
+            ]
+        ]);
+    }
+
 }

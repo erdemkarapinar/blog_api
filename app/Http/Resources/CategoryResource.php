@@ -16,10 +16,12 @@ class CategoryResource extends JsonResource
             'id'         => $this->id,
             'name'       => $this->name,
             'slug'       => $this->slug,
-            'user'       => [
-                'id'   => $this->user->id ?? null,
-                'name' => $this->user->name ?? null,
-            ],
+            'user'       => $this->whenLoaded('user', function () {
+                return[
+                    'id'   => $this->user->id ?? null,
+                    'name' => $this->user->name ?? null,
+                ];
+            }),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
         ];
