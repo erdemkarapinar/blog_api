@@ -18,11 +18,11 @@ class Document extends Model implements HasMedia
 
     public function user()
     {
-        $this->belongsTo(User::class);
+        return $this->belongsTo(User::class);
     }
 
     public function posts()
     {
-        $this->belongsToMany(Post::class);
+        return $this->belongsToMany(Post::class);
     }
 }

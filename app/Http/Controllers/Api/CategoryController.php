@@ -9,15 +9,50 @@ use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
+use App\Http\Resources\CategoryResource;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class CategoryController extends Controller
 {   
     use AuthorizesRequests;
+
+    public function index(Request $request)
+    {   
+        $filters = $request->all();
+        
+        $query = Category::with(['user'])
+            ->where('user_id', auth()->id());
+
+        if (!empty($filters['search'])) {
+            $s = $filters['search'];
+            $query->where(function($q) use ($s) {
+                $q->where('name', 'like', "%$s%")
+                  ->orWhere('slug', 'like', "%$s%");
+            });
+        }
+
+
+         if (!empty($filters['categories'])) {
+            $query->withAnyTags([$filters['categories']]);
+        }
+
+        $categories = $query->latest()->paginate(10);
+
+        return response()->json([
+            'success' => true,
+            'data' => CategoryResource::collection($categories),
+            'meta' => [
+                'current_page' => $categories->currentPage(),
+                'last_page' => $categories->lastPage(),
+                'per_page' => $categories->perPage(),
+                'total' => $categories->total(),
+            ]
+        ]);
+    }   
     
     public function store(StoreCategoryRequest $request)
     {
-            $validated = $request->validated();
+        $validated = $request->validated();
 
         $category = Category::create([
             'name' => $validated['name'],

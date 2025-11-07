@@ -15,11 +15,11 @@ class Category extends Model
 
     public function user()
     {
-        $this->belongsTo(User::class, 'categories');
+        return $this->belongsTo(User::class, 'categories');
     }
 
     public function posts()
     {
-        $this->belongsToMany(Post::class, 'category_post');
+       return $this->belongsToMany(Post::class, 'category_post');
     }
 }

@@ -9,6 +9,7 @@ use App\Http\Requests\StoreTagRequest;
 use App\Http\Requests\UpdateTagRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
+use App\Http\Resources\TagResource;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 
@@ -16,6 +17,41 @@ class TagController extends Controller
 {
 
     use AuthorizesRequests;
+
+    public function index(Request $request)
+    {   
+        $filters = $request->all();
+        
+        $query = Tag::with(['user'])
+            ->where('user_id', auth()->id());
+
+        if (!empty($filters['search'])) {
+            $s = $filters['search'];
+            $query->where(function($q) use ($s) {
+                $q->where('name', 'like', "%$s%")
+                  ->orWhere('slug', 'like', "%$s%");
+            });
+        }
+
+
+         if (!empty($filters['tags'])) {
+            $query->withAnyTags([$filters['tags']]);
+        }
+
+        $tags = $query->latest()->paginate(10);
+
+        return response()->json([
+            'success' => true,
+            'data' => TagResource::collection($tags),
+            'meta' => [
+                'current_page' => $tags->currentPage(),
+                'last_page' => $tags->lastPage(),
+                'per_page' => $tags->perPage(),
+                'total' => $tags->total(),
+            ]
+        ]);
+    }   
+
     public function store(StoreTagRequest $request)
     {
         $validated = $request->validated();
