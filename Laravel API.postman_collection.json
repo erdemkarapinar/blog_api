@@ -870,7 +870,7 @@
 					}
 				],
 				"url": {
-					"raw": "http://blogg.com/api/posts?filter[tag]=php",
+					"raw": "http://blogg.com/api/tags?filter[tags]",
 					"protocol": "http",
 					"host": [
 						"blogg",
@@ -878,12 +878,12 @@
 					],
 					"path": [
 						"api",
-						"posts"
+						"tags"
 					],
 					"query": [
 						{
-							"key": "filter[tag]",
-							"value": "php"
+							"key": "filter[tags]",
+							"value": null
 						}
 					]
 				}
@@ -964,7 +964,7 @@
 					}
 				],
 				"url": {
-					"raw": "http://blogg.com/api/posts?filter[category_id]",
+					"raw": "http://blogg.com/api/categories?filter[category_id]",
 					"protocol": "http",
 					"host": [
 						"blogg",
@@ -972,7 +972,7 @@
 					],
 					"path": [
 						"api",
-						"posts"
+						"categories"
 					],
 					"query": [
 						{
